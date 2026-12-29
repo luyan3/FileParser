@@ -31,13 +31,23 @@ public class ExceptionTests
         Assert.Throws<DirectoryNotFoundException>(() => new ParsedFile("NonExistingDirectory/Non-existing-file.txt"));
     }
 
-    [Fact(Skip = "No exception is thrown in Linux (CI env), Issue #1")]
+    [Fact]
     public void IOException()
     {
-        const string fileName = "Any.txt";
+        string fileName = Path.GetTempFileName();
+        try
+        {
+            using (File.Open(fileName, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Throws<IOException>(() => new ParsedFile(fileName));
+            }
 
-        using StreamWriter writer = new(fileName);
-        Assert.Throws<IOException>(() => new ParsedFile(fileName));
+            Assert.Empty(new ParsedFile(fileName));
+        }
+        finally
+        {
+            File.Delete(fileName);
+        }
     }
 
     [Fact]
